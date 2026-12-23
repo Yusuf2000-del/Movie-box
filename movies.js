@@ -12,9 +12,9 @@ window.MOVIES = [
     status: "Finished",
     synopsis: "In a walled city besieged by fear of Titans, impulsive Eren dreams of the world beyond the walls - until a sudden attack shatters the fragile peace and changes everything..",
     trailer: "https://www.youtube.com/embed/OEdHsZbJHrk",
-    images: { jpg: { image_url: "https://tmpfiles.org/dl/w1Ap4W8Sbc5P/emmyhenz_1798052246538_xpyngk.jpg", large_image_url: "https://tmpfiles.org/dl/w1Ap4W8Sbc5P/emmyhenz_1798052246538_xpyngk.jpg" } }
+    images: { jpg: { image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg", large_image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg" } }
   },
-  {
+/*  {
     mal_id: 5114,
     title: "Fullmetal Alchemist: Brotherhood",
     title_english: "Fullmetal Alchemist: Brotherhood",
@@ -289,5 +289,5 @@ window.MOVIES = [
     status: "Finished",
     synopsis: "A curse turns Sophie old and a wizard's castle gives her a job. The castle walks because it cannot stay anywhere the past can follow.",
     images: { jpg: { image_url: "", large_image_url: "" } }
-  }
+  }*/
 ];
