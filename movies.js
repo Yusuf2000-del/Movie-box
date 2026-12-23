@@ -1,7 +1,7 @@
 // language: JavaScript, file: movies.js
 // Static catalog. Shape matches Jikan /anime response so existing render code works unchanged.
 window.MOVIES = [
-  {
+  /*{
     mal_id: 1,
     title: "Attack On Titan",
     title_english: "Attack On Titan",
@@ -13,8 +13,8 @@ window.MOVIES = [
     synopsis: "In a walled city besieged by fear of Titans, impulsive Eren dreams of the world beyond the walls - until a sudden attack shatters the fragile peace and changes everything..",
     trailer: "https://www.youtube.com/embed/OEdHsZbJHrk",
     images: { jpg: { image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg", large_image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg" } }
-  },
-/*  {
+  },*/
+  {
     mal_id: 5114,
     title: "Fullmetal Alchemist: Brotherhood",
     title_english: "Fullmetal Alchemist: Brotherhood",
@@ -36,7 +36,8 @@ window.MOVIES = [
     year: 2013,
     status: "Finished",
     synopsis: "Humanity huddles behind walls against man-eating titans. Eren Yeager swears to end them — and discovers the wall was never the real cage.",
-    images: { jpg: { image_url: "", large_image_url: "" } }
+    trailer: "",
+    images: { jpg: { image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg", large_image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg" } }
   },
   {
     mal_id: 1535,
@@ -289,5 +290,5 @@ window.MOVIES = [
     status: "Finished",
     synopsis: "A curse turns Sophie old and a wizard's castle gives her a job. The castle walks because it cannot stay anywhere the past can follow.",
     images: { jpg: { image_url: "", large_image_url: "" } }
-  }*/
+  }
 ];
