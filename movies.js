@@ -11,7 +11,7 @@ window.MOVIES = [
     year: 2023,
     status: "Finished",
     synopsis: "In a walled city besieged by fear of Titans, impulsive Eren dreams of the world beyond the walls - until a sudden attack shatters the fragile peace and changes everything..",
-    trailer: "https://www.youtube.com/embed/uX6NHeh1bJU",
+    trailer: "https://www.youtube-nocookie.com/embed/uX6NHeh1bJU",
     images: { jpg: { image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg", large_image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg" } }
   },*/
   {
