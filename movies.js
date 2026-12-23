@@ -11,7 +11,7 @@ window.MOVIES = [
     year: 1998,
     status: "Finished",
     synopsis: "Bounty hunters drift across the solar system, each chasing a past that will not let go. A jazz-noir space western about the debt of memory.",
-    trailer: "https://www.youtube-nocookie.com/embed/OEdHsZbJHrk",
+    trailer: "https://www.youtube.com/embed/OEdHsZbJHrk",
     images: { jpg: { image_url: "", large_image_url: "" } }
   },
   {
