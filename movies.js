@@ -4,14 +4,14 @@ window.MOVIES = [
   {
     mal_id: 1,
     title: "Attack On Titan",
-    trailer: "https://www.youtube-nocookie.com/embed/OEdHsZbJHrk",
-    title_english: "AOT",
+    title_english: "Attack On Titan",
     type: "TV",
     episodes: 26,
     score: 8.75,
     year: 1998,
     status: "Finished",
     synopsis: "Bounty hunters drift across the solar system, each chasing a past that will not let go. A jazz-noir space western about the debt of memory.",
+    trailer: "https://www.youtube-nocookie.com/embed/OEdHsZbJHrk",
     images: { jpg: { image_url: "", large_image_url: "" } }
   },
   {
