@@ -3,8 +3,9 @@
 window.MOVIES = [
   {
     mal_id: 1,
-    title: "Cowboy Bebop",
-    title_english: "Cowboy Bebop",
+    title: "Attack On Titan",
+    trailer: "https://www.youtube-nocookie.com/embed/OEdHsZbJHrk",
+    title_english: "AOT",
     type: "TV",
     episodes: 26,
     score: 8.75,
