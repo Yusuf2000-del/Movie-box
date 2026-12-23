@@ -8,11 +8,11 @@ window.MOVIES = [
     type: "TV",
     episodes: 26,
     score: 8.75,
-    year: 1998,
+    year: 2023,
     status: "Finished",
-    synopsis: "Bounty hunters drift across the solar system, each chasing a past that will not let go. A jazz-noir space western about the debt of memory.",
+    synopsis: "In a walled city besieged by fear of Titans, impulsive Eren dreams of the world beyond the walls - until a sudden attack shatters the fragile peace and changes everything..",
     trailer: "https://www.youtube.com/embed/OEdHsZbJHrk",
-    images: { jpg: { image_url: "", large_image_url: "" } }
+    images: { jpg: { image_url: "https://www.imdb.com/title/tt2825724/?ref_=ttep_ep_1", large_image_url: "" } }
   },
   {
     mal_id: 5114,
