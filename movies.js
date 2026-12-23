@@ -12,7 +12,7 @@ window.MOVIES = [
     status: "Finished",
     synopsis: "In a walled city besieged by fear of Titans, impulsive Eren dreams of the world beyond the walls - until a sudden attack shatters the fragile peace and changes everything..",
     trailer: "https://www.youtube.com/embed/OEdHsZbJHrk",
-    images: { jpg: { image_url: "https://www.imdb.com/title/tt2825724/?ref_=ttep_ep_1", large_image_url: "" } }
+    images: { jpg: { image_url: "https://tmpfiles.org/dl/w1Ap4W8Sbc5P/emmyhenz_1798052246538_xpyngk.jpg", large_image_url: "https://tmpfiles.org/dl/w1Ap4W8Sbc5P/emmyhenz_1798052246538_xpyngk.jpg" } }
   },
   {
     mal_id: 5114,
