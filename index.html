@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="movies.js"></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AniStream — Anime, Rewards, VIP</title>
+<style>
+  :root{
+    --bg:#0a0a10; --panel:#12121c; --panel2:#181824; --line:#222232;
+    --text:#e9e9f2; --muted:#8a8aa0; --accent:#7c5cff; --accent2:#ff4d8d;
+    --gold:#ffb84d; --ok:#3ddc97; --danger:#ff5c5c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:76px; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  button{font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+
+  header{
+    position:sticky;top:0;z-index:40;
+    background:linear-gradient(180deg,rgba(10,10,16,.98),rgba(10,10,16,.85));
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar{display:flex;align-items:center;gap:10px;padding:12px 0}
+  .logo{font-weight:800;letter-spacing:.5px;font-size:18px;display:flex;align-items:center;gap:8px}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .search{flex:1;position:relative}
+  .search input{
+    width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);outline:none;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .pill{
+    display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;
+    background:var(--panel);border:1px solid var(--line);font-size:13px;cursor:pointer;
+    white-space:nowrap;
+  }
+  .pill.gold{color:var(--gold);border-color:#3a2f14;background:#1a1408}
+  .pill .num{font-weight:700}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-weight:700;font-size:14px;cursor:pointer;flex-shrink:0;
+  }
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    padding:8px 14px;border-radius:10px;border:1px solid transparent;
+    color:var(--muted);cursor:pointer;white-space:nowrap;font-size:14px;background:transparent;
+  }
+  .tab.active{color:var(--text);background:var(--panel);border-color:var(--line);font-weight:600}
+
+  main{padding:14px 0}
+  .section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+  .section-title h2{font-size:16px;margin:0;letter-spacing:.2px}
+  .section-title .more{font-size:12px;color:var(--muted);cursor:pointer}
+
+  .hero{
+    position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+    background:var(--panel);min-height:220px;display:flex;align-items:flex-end;
+    padding:18px;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background-size:cover;background-position:center;opacity:.35;filter:saturate(1.2);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,transparent 30%,rgba(10,10,16,.95));
+  }
+  .hero .info{position:relative;z-index:2;max-width:640px}
+  .hero .badge{
+    display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;
+    background:var(--accent);font-weight:700;margin-bottom:8px;letter-spacing:.4px;
+  }
+  .hero h1{margin:0 0 6px;font-size:22px;line-height:1.2}
+  .hero p{margin:0 0 12px;color:var(--muted);font-size:13px;max-width:520px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .btn{
+    padding:10px 18px;border-radius:11px;border:0;cursor:pointer;font-weight:700;font-size:14px;
+    background:var(--accent);color:#fff;
+  }
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+  .btn.gold{background:linear-gradient(135deg,#ffb84d,#ff7a45);color:#1a1205}
+  .btn.small{padding:7px 12px;font-size:12px;border-radius:9px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .card{
+    position:relative;border-radius:12px;overflow:hidden;background:var(--panel);
+    border:1px solid var(--line);cursor:pointer;transition:transform .12s, border-color .12s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:#33334a}
+  .card .poster{aspect-ratio:2/3;background:#1c1c28;object-fit:cover;width:100%;display:block}
+  .card .meta{padding:9px 10px}
+  .card .title{font-size:13px;font-weight:600;line-height:1.25;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .sub{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:6px;align-items:center}
+  .card .vip-tag{
+    position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:6px;font-size:10px;
+    font-weight:800;background:linear-gradient(135deg,#ffb84d,#ff7a45);color:#1a1205;letter-spacing:.3px;
+  }
+  .card .score{
+    position:absolute;top:8px;right:8px;padding:3px 7px;border-radius:6px;font-size:11px;
+    font-weight:700;background:rgba(0,0,0,.7);color:var(--gold);backdrop-filter:blur(4px);
+  }
+
+  .boost-banner{
+    border-radius:16px;padding:16px;border:1px solid #3a2f14;
+    background:linear-gradient(135deg,#1a1408,#241a08);
+    display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  }
+  .boost-banner .icon{font-size:26px}
+  .boost-banner .txt{flex:1;min-width:200px}
+  .boost-banner .txt h3{margin:0 0 4px;font-size:15px}
+  .boost-banner .txt p{margin:0;font-size:12px;color:var(--muted)}
+  .progress{height:8px;border-radius:999px;background:#241a08;overflow:hidden;margin-top:8px}
+  .progress > div{height:100%;background:linear-gradient(90deg,#ffb84d,#ff7a45);transition:width .4s}
+
+  nav.bottom{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(18,18,28,.96);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 0 max(8px,env(safe-area-inset-bottom));
+  }
+  nav.bottom .item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;
+    color:var(--muted);cursor:pointer;padding:4px 12px;border-radius:10px;background:transparent;border:0;
+  }
+  nav.bottom .item.active{color:var(--text)}
+  nav.bottom .item .ic{font-size:18px;line-height:1}
+
+  .overlay{
+    position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);
+    display:none;align-items:center;justify-content:center;padding:16px;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    width:100%;max-width:460px;background:var(--panel);border-radius:18px;
+    border:1px solid var(--line);padding:22px;max-height:88vh;overflow:auto;
+  }
+  .modal h2{margin:0 0 4px;font-size:18px}
+  .modal p.sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+  .modal .close{float:right;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+
+  .row{
+    display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;
+    background:var(--panel);border:1px solid var(--line);margin-bottom:8px;
+  }
+  .row .lbl{flex:1;font-size:14px}
+  .row .lbl small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .row .ic{font-size:18px;width:24px;text-align:center}
+  .switch{
+    width:44px;height:26px;border-radius:999px;background:#2a2a3a;position:relative;
+    cursor:pointer;transition:background .15s;flex-shrink:0;
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:transform .15s;
+  }
+  .switch.on{background:var(--accent)}
+  .switch.on::after{transform:translateX(18px)}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .stat .n{font-size:20px;font-weight:800}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .vip-plan{
+    border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--panel);
+    margin-bottom:10px;cursor:pointer;transition:border-color .15s;
+  }
+  .vip-plan.hot{border-color:#ffb84d;background:linear-gradient(135deg,#1a1408,#241a08)}
+  .vip-plan .top{display:flex;justify-content:space-between;align-items:center}
+  .vip-plan .price{font-size:20px;font-weight:800;color:var(--gold)}
+  .vip-plan ul{margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+  .vip-plan li{padding:3px 0}
+  .vip-plan li::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+  .toast{
+    position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);
+    background:#1c1c2a;border:1px solid var(--line);color:var(--text);
+    padding:11px 18px;border-radius:12px;font-size:13px;z-index:200;
+    opacity:0;pointer-events:none;transition:all .25s;box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .player-shell{
+    position:fixed;inset:0;z-index:150;background:#000;display:none;flex-direction:column;
+  }
+  .player-shell.open{display:flex}
+  .player-head{
+    display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(0,0,0,.8);
+    position:absolute;top:0;left:0;right:0;z-index:2;
+  }
+  .player-head .back{
+    background:rgba(255,255,255,.1);border:0;color:#fff;width:36px;height:36px;border-radius:50%;
+    cursor:pointer;font-size:18px;
+  }
+  .player-head .name{font-size:14px;font-weight:600;flex:1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player-shell iframe{width:100%;height:100%;border:0;background:#000}
+
+  .empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media (max-width:520px){
+    .hero h1{font-size:18px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+    .pill .label{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="logo"><span class="dot"></span>AniStream</div>
+      <div class="search"><input id="searchInput" placeholder="Search anime…" /></div>
+      <div class="pill gold" id="coinPill" title="Rewards balance">
+        <span>🪙</span><span class="num" id="coinCount">0</span>
+      </div>
+      <div class="avatar" id="avatarBtn" title="Profile">U</div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="home">Home</button>
+      <button class="tab" data-tab="foryou">For You</button>
+      <button class="tab" data-tab="boost">Boost</button>
+      <button class="tab" data-tab="rewards">Rewards</button>
+      <button class="tab" data-tab="vip">VIP</button>
+      <button class="tab" data-tab="profile">Profile</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav class="bottom">
+  <button class="item active" data-tab="home"><span class="ic">🏠</span>Home</button>
+  <button class="item" data-tab="foryou"><span class="ic">✨</span>For You</button>
+  <button class="item" data-tab="boost"><span class="ic">🚀</span>Boost</button>
+  <button class="item" data-tab="rewards"><span class="ic">🎁</span>Rewards</button>
+  <button class="item" data-tab="profile"><span class="ic">👤</span>Profile</button>
+</nav>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<div class="player-shell" id="playerShell">
+  <div class="player-head">
+    <button class="back" onclick="closePlayer()">←</button>
+    <div class="name" id="playerName"></div>
+  </div>
+<iframe id="playerFrame"
+  allowfullscreen
+  allow="autoplay; encrypted-media"
+  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const DEFAULTS = {
+  coins: 120,
+  watched: 0,
+  streak: 0,
+  lastClaim: null,
+  boostUntil: 0,
+  boostMultiplier: 1,
+  vip: false,
+  vipPlan: null,
+  vipUntil: 0,
+  favorites: [],
+  history: [],
+  seen: {},
+  settings: {
+    autoplay: true,
+    notifications: true,
+    dataSaver: false,
+    quality: '1080p',
+    theme: 'dark',
+    dub: false,
+    subtitles: true,
+  },
+  profile: { name: 'Guest', handle: '@guest' },
+};
+
+const STATE = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('anistream_state');
+    if(!raw) return structuredClone(DEFAULTS);
+    const saved = JSON.parse(raw);
+    return { ...structuredClone(DEFAULTS), ...saved,
+      settings: { ...DEFAULTS.settings, ...(saved.settings||{}) },
+      profile: { ...DEFAULTS.profile, ...(saved.profile||{}) },
+      seen: { ...(saved.seen||{}) } };
+  }catch{ return structuredClone(DEFAULTS); }
+}
+function saveState(){ localStorage.setItem('anistream_state', JSON.stringify(STATE)); }
+
+/* ============================================================
+   CATALOG — local, from movies.js
+   ============================================================ */
+const MOVIES = window.MOVIES || [];
+const detailMap = new Map(MOVIES.map(m => [m.mal_id, m]));
+
+let cache = { top: null, airing: null, foryou: null, search: new Map() };
+
+async function getTop(){
+  if(cache.top) return cache.top;
+  cache.top = MOVIES.slice().sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,24);
+  return cache.top;
+}
+async function getAiring(){
+  if(cache.airing) return cache.airing;
+  let list = MOVIES.filter(m => m.status === "Currently Airing").slice(0,24);
+  if(list.length === 0) list = (cache.top || MOVIES.slice().sort((a,b)=>(b.score||0)-(a.score||0))).slice(0,6);
+  cache.airing = list;
+  return cache.airing;
+}
+async function searchAnime(q){
+  const key = q.trim().toLowerCase();
+  if(cache.search.has(key)) return cache.search.get(key);
+  const r = MOVIES.filter(m =>
+    (m.title_english || m.title || "").toLowerCase().includes(key)
+  );
+  cache.search.set(key, r);
+  return r;
+}
+async function getForYou(){
+  if(cache.foryou) return cache.foryou;
+  const top = await getTop();
+  const airing = await getAiring();
+  const seen = new Set();
+  const blend = [];
+  for(const a of [...top, ...airing, ...MOVIES]){
+    if(!a?.mal_id || seen.has(a.mal_id)) continue;
+    seen.add(a.mal_id);
+    blend.push(a);
+  }
+  const seed = new Date().toISOString().slice(0,10).split('-').join('');
+  blend.sort((a,b)=> hash(a.mal_id + seed) - hash(b.mal_id + seed));
+  cache.foryou = blend.slice(0, 36);
+  return cache.foryou;
+}
+function hash(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+
+/* ============================================================
+   RENDER HELPERS
+   ============================================================ */
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>[...document.querySelectorAll(s)];
+const view = $('#view');
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function fmtCoins(n){ return n.toLocaleString(); }
+function updateCoinPill(){ $('#coinCount').textContent = fmtCoins(STATE.coins); }
+
+function animeCard(a){
+  const vip = a.score >= 8.2;
+  const poster = a.images?.jpg?.image_url || a.images?.webp?.image_url || '';
+  const eps = a.episodes ? `${a.episodes} eps` : (a.status||'');
+  return `
+  <div class="card" onclick="openDetail(${a.mal_id})">
+    ${vip ? '<div class="vip-tag">VIP</div>' : ''}
+    ${a.score ? `<div class="score">★ ${a.score.toFixed(1)}</div>` : ''}
+    <img class="poster" loading="lazy" src="${poster}" alt="">
+    <div class="meta">
+      <div class="title">${escapeHtml(a.title_english || a.title || '')}</div>
+      <div class="sub">${a.type||''}${eps?' · '+eps:''}</div>
+    </div>
+  </div>`;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function skeletonGrid(n=12){
+  return `<div class="grid">${Array.from({length:n}).map(()=>`
+    <div class="card"><div class="poster" style="background:#1a1a26"></div>
+    <div class="meta"><div class="title" style="background:#1a1a26;height:14px;border-radius:4px"></div></div></div>`).join('')}</div>`;
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+const TABS = ['home','foryou','boost','rewards','vip','profile','settings'];
+let currentTab = 'home';
+
+function setTab(tab){
+  if(!TABS.includes(tab)) tab = 'home';
+  currentTab = tab;
+  $$('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  $$('nav.bottom .item').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  render();
+}
+
+async function render(){
+  view.innerHTML = '<div class="empty">loading…</div>';
+  try{
+    switch(currentTab){
+      case 'home': return renderHome();
+      case 'foryou': return renderForYou();
+      case 'boost': return renderBoost();
+      case 'rewards': return renderRewards();
+      case 'vip': return renderVip();
+      case 'profile': return renderProfile();
+      case 'settings': return renderSettings();
+    }
+  }catch(e){
+    view.innerHTML = `<div class="empty">couldn't load — ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+/* ---------- HOME ---------- */
+async function renderHome(){
+  const [top, airing] = await Promise.all([getTop(), getAiring()]);
+  const hero = top[0];
+  if(!hero){ view.innerHTML = '<div class="empty">No titles in catalog.</div>'; return; }
+  view.innerHTML = `
+    <div class="hero" style="${hero.images?.jpg?.large_image_url ? `background:url('${hero.images.jpg.large_image_url}') center/cover` : ''}">
+      <div class="info">
+        <div class="badge">TOP PICK</div>
+        <h1>${escapeHtml(hero.title_english || hero.title || 'AniStream')}</h1>
+        <p>${escapeHtml(hero.synopsis || 'Stream anime, earn rewards, unlock VIP.')}</p>
+        <button class="btn" onclick="openDetail(${hero.mal_id})">▶ Watch now</button>
+        <button class="btn ghost" onclick="setTab('foryou')">✨ For You</button>
+      </div>
+    </div>
+    <div class="section-title"><h2>Currently Airing</h2><span class="more">${airing.length} titles</span></div>
+    <div class="grid">${airing.slice(0,12).map(animeCard).join('')}</div>
+    <div class="section-title"><h2>Top Rated</h2><span class="more">all time</span></div>
+    <div class="grid">${top.slice(0,12).map(animeCard).join('')}</div>
+  `;
+}
+
+/* ---------- FOR YOU ---------- */
+async function renderForYou(){
+  const list = await getForYou();
+  view.innerHTML = `
+    <div class="section-title"><h2>For You</h2><span class="more">personalized blend · updated daily</span></div>
+    <p style="color:var(--muted);font-size:12px;margin:0 0 12px">
+      A mix of top, airing, action and romance — reshuffled every day. Your favorites and history nudge the order.
+    </p>
+    <div class="grid">${list.map(animeCard).join('')}</div>
+  `;
+}
+
+/* ---------- BOOST ---------- */
+function boostRemainingMs(){ return Math.max(0, STATE.boostUntil - Date.now()); }
+function boostActive(){ return boostRemainingMs() > 0; }
+
+function fmtDuration(ms){
+  const m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000);
+  if(m>=60){ const h=Math.floor(m/60); return `${h}h ${m%60}m`; }
+  return `${m}m ${s}s`;
+}
+
+function renderBoost(){
+  const active = boostActive();
+  const rem = boostRemainingMs();
+  view.innerHTML = `
+    <div class="section-title"><h2>Boost</h2><span class="more">${active ? 'active' : 'inactive'}</span></div>
+    <div class="boost-banner">
+      <div class="icon">🚀</div>
+      <div class="txt">
+        <h3>${active ? `Boost active — ×${STATE.boostMultiplier} rewards` : 'Boost your rewards'}</h3>
+        <p>${active
+          ? `You're earning ×${STATE.boostMultiplier} coins on every watch. Time left: ${fmtDuration(rem)}`
+          : 'Activate a boost to multiply coin earnings from watching. Spend coins to stack time.'}</p>
+        ${active ? `<div class="progress"><div style="width:${Math.min(100, rem/(15*60000)*100)}%"></div></div>` : ''}
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Boost packs</h2></div>
+    <div class="row">
+      <div class="ic">⚡</div>
+      <div class="lbl">15-minute boost ×2<small>Cost: 50 🪙 · Stackable</small></div>
+      <button class="btn small" ${STATE.coins<50?'disabled':''} onclick="buyBoost(50, 15*60000, 2)">Buy</button>
+    </div>
+    <div class="row">
+      <div class="ic">🔥</div>
+      <div class="lbl">1-hour boost ×3<small>Cost: 180 🪙 · Stackable</small></div>
+      <button class="btn small" ${STATE.coins<180?'disabled':''} onclick="buyBoost(180, 60*60000, 3)">Buy</button>
+    </div>
+    <div class="row">
+      <div class="ic">💎</div>
+      <div class="lbl">VIP auto-boost ×5<small>Included with VIP · always on</small></div>
+      <button class="btn small gold" onclick="setTab('vip')">${STATE.vip ? 'Active' : 'Get VIP'}</button>
+    </div>
+
+    <div class="section-title"><h2>How boost works</h2></div>
+    <div class="row"><div class="ic">1</div><div class="lbl">Buy a pack with coins earned from Rewards.<small>Or activate VIP for an always-on ×5 boost.</small></div></div>
+    <div class="row"><div class="ic">2</div><div class="lbl">Every watch adds coins × multiplier.<small>Boost stacks on top of daily check-in and quests.</small></div></div>
+    <div class="row"><div class="ic">3</div><div class="lbl">Boost time counts down in real time.<small>Buying again extends the timer.</small></div></div>
+  `;
+}
+
+function buyBoost(cost, ms, mult){
+  if(STATE.coins < cost) return toast('Not enough coins');
+  STATE.coins -= cost;
+  STATE.boostUntil = Math.max(Date.now(), STATE.boostUntil) + ms;
+  STATE.boostMultiplier = Math.max(STATE.boostMultiplier, mult);
+  saveState(); updateCoinPill();
+  toast(`Boost ×${mult} active`);
+  render();
+}
+
+/* ---------- REWARDS ---------- */
+function dayKey(){ return new Date().toISOString().slice(0,10); }
+function canClaim(){ return STATE.lastClaim !== dayKey(); }
+
+function renderRewards(){
+  const claimable = canClaim();
+  const streak = STATE.streak;
+  const nextStreak = claimable ? streak + 1 : streak;
+  const reward = 20 + Math.min(streak, 6) * 10;
+
+  const quests = [
+    { id:'q_watch', label:'Watch 1 episode', target:1, current:STATE.watched, reward:15 },
+    { id:'q_fav', label:'Add 2 favorites', target:2, current:STATE.favorites.length, reward:20 },
+    { id:'q_boost', label:'Activate a boost', target:1, current: boostActive()?1:0, reward:25 },
+  ].map(q => ({ ...q, claimed: !!STATE['quest_' + q.id] }));
+
+  view.innerHTML = `
+    <div class="section-title"><h2>Rewards</h2><span class="more">${fmtCoins(STATE.coins)} 🪙</span></div>
+    <div class="stat-grid">
+      <div class="stat"><div class="n">${fmtCoins(STATE.coins)}</div><div class="l">coins</div></div>
+      <div class="stat"><div class="n">${streak}🔥</div><div class="l">day streak</div></div>
+      <div class="stat"><div class="n">${STATE.watched}</div><div class="l">watched</div></div>
+    </div>
+
+    <div class="boost-banner">
+      <div class="icon">🎁</div>
+      <div class="txt">
+        <h3>Daily check-in</h3>
+        <p>${claimable
+          ? `Day ${nextStreak} of your streak — claim ${reward} 🪙 now.`
+          : `Already claimed today. Come back tomorrow — next reward grows with your streak.`}</p>
+      </div>
+      <button class="btn gold" ${claimable?'':'disabled'} onclick="claimDaily()">${claimable?'Claim '+reward+' 🪙':'Claimed'}</button>
+    </div>
+
+    <div class="section-title"><h2>Quests</h2></div>
+    ${quests.map(q=>{
+      const done = q.current >= q.target;
+      const claimed = q.claimed;
+      const pct = Math.min(100, (q.current/q.target)*100);
+      const btnLabel = claimed ? 'Claimed' : (done ? 'Claim' : '—');
+      const btnDisabled = (!done || claimed) ? 'disabled' : '';
+      return `
+      <div class="row">
+        <div class="ic">${claimed ? '✅' : (done ? '🎯' : '▫️')}</div>
+        <div class="lbl">${q.label}<small>${Math.min(q.current,q.target)}/${q.target} · +${q.reward} 🪙</small>
+          <div class="progress" style="margin-top:6px;background:#1a1a26"><div style="width:${pct}%;background:${done?'var(--ok)':'var(--accent)'}"></div></div>
+        </div>
+        <button class="btn small" ${btnDisabled} onclick="claimQuest('${q.id}',${q.reward})">${btnLabel}</button>
+      </div>`;
+    }).join('')}
+
+    <div class="section-title"><h2>Earn more</h2></div>
+    <div class="row"><div class="ic">📺</div><div class="lbl">Watch anime<small>+10 🪙 per title opened</small></div><button class="btn small ghost" onclick="setTab('home')">Browse</button></div>
+    <div class="row"><div class="ic">⭐</div><div class="lbl">Add favorites<small>+5 🪙 each</small></div><button class="btn small ghost" onclick="setTab('foryou')">Discover</button></div>
+    <div class="row"><div class="ic">💎</div><div class="lbl">Go VIP<small>×5 rewards + exclusive titles</small></div><button class="btn small gold" onclick="setTab('vip')">See VIP</button></div>
+  `;
+}
+
+function claimDaily(){
+  if(!canClaim()) return;
+  const reward = 20 + Math.min(STATE.streak, 6) * 10;
+  STATE.coins += Math.round(reward * (boostActive()?STATE.boostMultiplier:1));
+  STATE.streak = STATE.streak + 1;
+  STATE.lastClaim = dayKey();
+  saveState(); updateCoinPill();
+  toast(`+${reward} coins claimed`);
+  render();
+}
+
+function claimQuest(id, reward){
+  const key = 'quest_' + id;
+  if(STATE[key]) return toast('Already claimed');
+  STATE[key] = true;
+  STATE.coins += Math.round(reward * (boostActive()?STATE.boostMultiplier:1));
+  saveState(); updateCoinPill();
+  toast(`+${reward} coins`);
+  render();
+}
+
+/* ---------- VIP ---------- */
+function renderVip(){
+  const active = STATE.vip && Date.now() < STATE.vipUntil;
+  view.innerHTML = `
+    <div class="section-title"><h2>VIP</h2><span class="more">${active?'active':'inactive'}</span></div>
+
+    ${active ? `
+      <div class="boost-banner">
+        <div class="icon">💎</div>
+        <div class="txt">
+          <h3>VIP active — ${escapeHtml(STATE.vipPlan||'')}</h3>
+          <p>Expires ${new Date(STATE.vipUntil).toLocaleDateString()}. ×5 rewards, ad-free, exclusive titles, early access.</p>
+        </div>
+      </div>
+    ` : `
+      <p style="color:var(--muted);font-size:13px;margin:0 0 14px">
+        Unlock ad-free streaming, ×5 coin earnings, exclusive high-score titles, and early access to new seasons.
+      </p>
+    `}
+
+    <div class="vip-plan" onclick="buyVip('Weekly', 1.99, 7*24*3600*1000)">
+      <div class="top"><b>Weekly</b><span class="price">$1.99</span></div>
+      <ul><li>×5 rewards boost</li><li>Ad-free streaming</li><li>VIP badge + exclusive titles</li></ul>
+    </div>
+
+    <div class="vip-plan hot" onclick="buyVip('Monthly', 6.99, 30*24*3600*1000)">
+      <div class="top"><b>Monthly · most popular</b><span class="price">$6.99</span></div>
+      <ul><li>Everything in Weekly</li><li>Early access to new seasons</li><li>Offline downloads (coming soon)</li><li>Priority support</li></ul>
+    </div>
+
+    <div class="vip-plan" onclick="buyVip('Yearly', 49.99, 365*24*3600*1000)">
+      <div class="top"><b>Yearly</b><span class="price">$49.99</span></div>
+      <ul><li>Everything in Monthly</li><li>2 months free</li><li>Annual exclusive badge</li></ul>
+    </div>
+
+    <p style="color:var(--muted);font-size:11px;margin-top:14px">
+      Demo mode: purchases are simulated locally. Wire the buyVip() call to your payment provider (Stripe/Paystack/Paddle) to go live.
+    </p>
+  `;
+}
+
+function buyVip(plan, price, duration){
+  if(!confirm(`Activate ${plan} VIP for $${price}? (demo — no real charge)`)) return;
+  const until = Date.now() + duration;
+  STATE.vip = true;
+  STATE.vipPlan = plan;
+  STATE.vipUntil = Math.max(STATE.vipUntil || 0, until);
+  STATE.boostUntil = Math.max(STATE.boostUntil || 0, STATE.vipUntil);
+  STATE.boostMultiplier = Math.max(STATE.boostMultiplier || 1, 5);
+  saveState();
+  toast(`VIP ${plan} active`);
+  render();
+}
+
+/* ---------- PROFILE ---------- */
+function renderProfile(){
+  const favs = STATE.favorites.length;
+  view.innerHTML = `
+    <div class="section-title"><h2>Profile</h2><span class="more">${escapeHtml(STATE.profile.handle)}</span></div>
+    <div class="row" style="padding:18px">
+      <div class="avatar" style="width:56px;height:56px;font-size:22px">${escapeHtml((STATE.profile.name||'U')[0].toUpperCase())}</div>
+      <div class="lbl" style="font-size:16px;font-weight:700">${escapeHtml(STATE.profile.name)}
+        <small>${STATE.vip ? '💎 VIP member' : 'Free member'} · joined ${new Date().toLocaleDateString()}</small>
+      </div>
+      <button class="btn small ghost" onclick="editProfile()">Edit</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="n">${STATE.watched}</div><div class="l">watched</div></div>
+      <div class="stat"><div class="n">${favs}</div><div class="l">favorites</div></div>
+      <div class="stat"><div class="n">${fmtCoins(STATE.coins)}</div><div class="l">coins</div></div>
+    </div>
+
+    <div class="section-title"><h2>Favorites</h2><span class="more">${favs} saved</span></div>
+    ${favs === 0
+      ? `<div class="empty">No favorites yet. Tap the ☆ on any title to save it here.</div>`
+      : `<div class="grid">${STATE.favorites.map(id => {
+          const m = detailMap.get(id);
+          const poster = m?.images?.jpg?.image_url || '';
+          const title = m ? (m.title_english || m.title) : `Anime #${id}`;
+          return `<div class="card" onclick="openDetail(${id})">
+            ${poster ? `<img class="poster" src="${poster}" loading="lazy" alt="">`
+                     : `<div class="poster" style="background:#1c1c28"></div>`}
+            <div class="meta"><div class="title">${escapeHtml(title)}</div></div>
+          </div>`;
+        }).join('')}</div>`}
+
+    <div class="section-title"><h2>Recent</h2></div>
+    ${STATE.history.length === 0
+      ? `<div class="empty">Your watch history will appear here.</div>`
+      : STATE.history.slice(0,10).map(h=>`
+          <div class="row"><div class="ic">📺</div>
+            <div class="lbl">${escapeHtml(h.title)}<small>${new Date(h.at).toLocaleString()}</small></div>
+            <button class="btn small ghost" onclick="openDetail(${h.id})">Open</button>
+          </div>`).join('')}
+  `;
+}
+
+function editProfile(){
+  const name = prompt('Display name', STATE.profile.name);
+  if(name===null) return;
+  STATE.profile.name = name.trim() || 'Guest';
+  STATE.profile.handle = '@' + (name.trim().toLowerCase().replace(/\s+/g,'') || 'guest');
+  saveState();
+  $('#avatarBtn').textContent = STATE.profile.name[0].toUpperCase();
+  toast('Profile updated');
+  render();
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings(){
+  const s = STATE.settings;
+  const sw = (key, label, sub) => `
+    <div class="row">
+      <div class="ic">⚙️</div>
+      <div class="lbl">${label}<small>${sub}</small></div>
+      <div class="switch ${s[key]?'on':''}" onclick="toggleSetting('${key}')"></div>
+    </div>`;
+  view.innerHTML = `
+    <div class="section-title"><h2>Settings</h2></div>
+
+    ${sw('autoplay','Autoplay next episode','Start the next episode automatically')}
+    ${sw('notifications','Notifications','Reward and new release alerts')}
+    ${sw('dataSaver','Data saver','Lower default quality on mobile')}
+    ${sw('subtitles','Subtitles on by default','Show subtitles when available')}
+    ${sw('dub','Prefer dubbed audio','Default to English dub when available')}
+
+    <div class="row">
+      <div class="ic">🎚️</div>
+      <div class="lbl">Default quality<small>${s.quality}</small></div>
+      <select onchange="setSetting('quality', this.value)" style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px">
+        ${['480p','720p','1080p','4K'].map(q=>`<option ${q===s.quality?'selected':''}>${q}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="section-title"><h2>Account</h2></div>
+    <div class="row"><div class="ic">💎</div><div class="lbl">VIP status<small>${STATE.vip?'Active until '+new Date(STATE.vipUntil).toLocaleDateString():'Not active'}</small></div>
+      <button class="btn small gold" onclick="setTab('vip')">${STATE.vip?'Manage':'Go VIP'}</button></div>
+    <div class="row"><div class="ic">🧹</div><div class="lbl">Clear watch history<small>${STATE.history.length} entries</small></div>
+      <button class="btn small ghost" onclick="clearHistory()">Clear</button></div>
+    <div class="row"><div class="ic">💣</div><div class="lbl">Reset all data<small>Coins, favorites, settings — everything</small></div>
+      <button class="btn small" style="background:var(--danger)" onclick="resetAll()">Reset</button></div>
+
+    <p style="color:var(--muted);font-size:11px;margin-top:14px">
+      AniStream demo · data lives in localStorage on this device · catalog is local.
+    </p>
+  `;
+}
+function toggleSetting(key){ STATE.settings[key] = !STATE.settings[key]; saveState(); renderSettings(); }
+function setSetting(key, val){ STATE.settings[key] = val; saveState(); renderSettings(); }
+function clearHistory(){ if(!confirm('Clear watch history?')) return; STATE.history = []; saveState(); toast('History cleared'); renderSettings(); }
+function resetAll(){ if(!confirm('Reset ALL data? This cannot be undone.')) return; localStorage.removeItem('anistream_state'); location.reload(); }
+
+/* ============================================================
+   DETAIL + PLAYER
+   ============================================================ */
+async function openDetail(id){
+  const ov = $('#overlay'), md = $('#modal');
+  md.innerHTML = `<button class="close" onclick="closeModal()">×</button><div class="empty">loading…</div>`;
+  ov.classList.add('open');
+
+  const a = detailMap.get(id);
+  if(!a){
+    md.innerHTML = `<button class="close" onclick="closeModal()">×</button>
+      <div class="empty">Title not in catalog.</div>`;
+    return;
+  }
+
+  // first-open gate
+  const first_open = !STATE.seen[id];
+  if(first_open){
+    STATE.seen[id] = true;
+    STATE.watched++;
+    const boost = boostActive() ? STATE.boostMultiplier : 1;
+    STATE.coins += Math.round(10 * boost);
+    STATE.history.unshift({ id, title: a.title_english || a.title, at: Date.now() });
+    STATE.history = STATE.history.slice(0, 30);
+    saveState(); updateCoinPill();
+  }
+
+  const isFav = STATE.favorites.includes(id);
+  const poster = a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '';
+  const boost = boostActive() ? STATE.boostMultiplier : 1;
+
+  md.innerHTML = `
+    <button class="close" onclick="closeModal()">×</button>
+    ${poster ? `<img src="${poster}" style="width:100%;border-radius:12px;margin-bottom:14px" alt="">`
+              : `<div style="width:100%;aspect-ratio:2/3;max-height:280px;border-radius:12px;margin-bottom:14px;background:linear-gradient(135deg,#1c1c28,#12121c);display:grid;place-items:center;color:var(--muted);font-size:12px">no poster</div>`}
+    <h2>${escapeHtml(a.title_english || a.title)}</h2>
+    <p class="sub">${a.type||''} · ${a.episodes||'?'} eps · ★ ${(a.score||0).toFixed(1)} ${a.year?'· '+a.year:''}</p>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5">${escapeHtml((a.synopsis||'No synopsis.').slice(0,400))}…</p>
+    <div style="display:flex;gap:8px;margin:16px 0">
+      <button class="btn" onclick="playAnime(${id}, '${escapeHtml((a.title_english||a.title).replace(/'/g,"\\'"))}')">▶ Watch</button>
+      <button class="btn ghost" onclick="toggleFav(${id})">${isFav?'★ Saved':'☆ Favorite'}</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted)">
+      ${first_open ? `+${Math.round(10*boost)} 🪙 earned` : `Reward already collected for this title.`}
+    </p>
+  `;
+}
+
+function toggleFav(id){
+  const i = STATE.favorites.indexOf(id);
+  if(i>=0){ STATE.favorites.splice(i,1); toast('Removed from favorites'); }
+  else {
+    STATE.favorites.push(id);
+    STATE.coins += 5;
+    toast('Added to favorites · +5 🪙');
+  }
+  saveState(); updateCoinPill();
+  openDetail(id);
+}
+
+function closeModal(){ $('#overlay').classList.remove('open'); }
+
+function playAnime(id, title){
+  closeModal();
+  $('#playerName').textContent = title;
+  const a = detailMap.get(id);
+  const v = document.getElementById('playerVideo');
+  if(a?.trailer){
+    v.src = a.trailer;
+  } else {
+    toast('No trailer for this title');
+    return;
+  }
+  document.getElementById('playerShell').classList.add('open');
+  v.play().catch(() => {});
+}
+  $('#playerShell').classList.add('open');
+}
+function closePlayer(){
+  $('#playerShell').classList.remove('open');
+  const v = document.getElementById('playerVideo');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+}
+
+/* ============================================================
+   WIRE-UP
+   ============================================================ */
+$('#tabs').addEventListener('click', e=>{
+  const t = e.target.closest('.tab'); if(!t) return;
+  setTab(t.dataset.tab);
+});
+document.querySelectorAll('nav.bottom .item').forEach(b=>{
+  b.addEventListener('click', ()=>setTab(b.dataset.tab));
+});
+$('#searchInput').addEventListener('keydown', e=>{
+  if(e.key !== 'Enter') return;
+  const q = e.target.value.trim();
+  if(!q) return;
+  view.innerHTML = skeletonGrid();
+  searchAnime(q).then(list=>{
+    view.innerHTML = `
+      <div class="section-title"><h2>Search: ${escapeHtml(q)}</h2><span class="more">${list.length} results</span></div>
+      ${list.length ? `<div class="grid">${list.map(animeCard).join('')}</div>` : '<div class="empty">No results.</div>'}
+    `;
+  }).catch(err=>{
+    view.innerHTML = `<div class="empty">Search failed — ${escapeHtml(err.message)}</div>`;
+  });
+});
+$('#avatarBtn').addEventListener('click', ()=>setTab('profile'));
+$('#coinPill').addEventListener('click', ()=>setTab('rewards'));
+$('#overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeModal(); });
+
+// boot
+updateCoinPill();
+$('#avatarBtn').textContent = (STATE.profile.name || 'U')[0].toUpperCase();
+setTab('home');
+
+// refresh boost countdown while on boost/rewards tabs
+setInterval(()=>{ if(currentTab==='boost' || currentTab==='rewards') render(); }, 30000);
+</script>
+</body>
+</html>
