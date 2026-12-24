@@ -260,10 +260,10 @@
     <button class="back" onclick="closePlayer()">←</button>
     <div class="name" id="playerName"></div>
   </div>
-<iframe id="playerFrame"
-  allowfullscreen
-  allow="autoplay; encrypted-media"
-  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <iframe id="playerFrame"
+    allowfullscreen
+    allow="autoplay; encrypted-media"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -824,24 +824,14 @@ function playAnime(id, title){
   closeModal();
   $('#playerName').textContent = title;
   const a = detailMap.get(id);
-  const v = document.getElementById('playerVideo');
-  if(a?.trailer){
-    v.src = a.trailer;
-  } else {
-    toast('No trailer for this title');
-    return;
-  }
-  document.getElementById('playerShell').classList.add('open');
-  v.play().catch(() => {});
-}
+  const fallback = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(title + ' anime trailer')}`;
+  $('#playerFrame').src = a?.trailer || fallback;
   $('#playerShell').classList.add('open');
 }
+
 function closePlayer(){
   $('#playerShell').classList.remove('open');
-  const v = document.getElementById('playerVideo');
-  v.pause();
-  v.removeAttribute('src');
-  v.load();
+  $('#playerFrame').src = '';
 }
 
 /* ============================================================
