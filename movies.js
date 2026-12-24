@@ -36,7 +36,7 @@ window.MOVIES = [
     year: 2013,
     status: "Finished",
     synopsis: "Humanity huddles behind walls against man-eating titans. Eren Yeager swears to end them — and discovers the wall was never the real cage.",
-    trailer: "trailer: "https://www.youtube.com/embed/uX6NHeh1bJU?origin=https://your-site.vercel.app",
+    trailer: "trailer: "https://www.youtube.com/embed/uX6NHeh1bJU?origin=https://movie-box-osgv.vercel.app",
     images: { jpg: { image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg", large_image_url: "https://i.ibb.co/5hRvx014/edbb4ca2898c.jpg" } }
   },
   {
